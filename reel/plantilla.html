@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#243A52;font-family:'DM Sans';color:#EDE7D8;font-variant-numeric:lining-nums}
+.sc{position:absolute;inset:0;padding:200px 90px;opacity:0}
+.tag{font-weight:700;letter-spacing:.32em;font-size:28px;color:#B0944A;text-transform:uppercase}
+.line{width:120px;height:4px;background:#B0944A;margin:36px 0}
+.pf{font-family:'Playfair Display'}
+#intro h1{font-family:'Playfair Display';font-weight:800;font-size:150px;line-height:1.02;margin-top:40px}
+#intro h1 i{color:#B0944A;font-weight:700}
+#intro p{font-size:44px;opacity:.85;line-height:1.35}
+#cat h2{font-family:'Playfair Display';font-weight:700;font-size:64px;line-height:1.1;margin-top:22px;min-height:140px}
+.pill{display:inline-block;margin-top:10px;border:2px solid #B0944A;border-radius:40px;padding:12px 30px;font-weight:700;letter-spacing:.2em;font-size:26px;color:#B0944A;position:relative}
+.row{position:absolute;left:90px;right:90px;height:190px}
+.rk{position:absolute;left:0;top:0;font-family:'Playfair Display';font-weight:800;font-size:108px;color:#B0944A;width:120px;line-height:1}
+.nm{position:absolute;left:130px;right:230px;top:4px;font-weight:700;font-size:36px;line-height:1.15;letter-spacing:.02em}
+.tr{position:absolute;left:130px;right:230px;top:96px;height:30px;background:rgba(237,231,216,.12);border-radius:3px}
+.fl{height:30px;background:#EDE7D8;border-radius:3px}
+.pt{position:absolute;right:0;top:0;font-family:'Playfair Display';font-weight:800;font-size:72px;color:#B0944A;text-align:right;line-height:1}
+.dl{position:absolute;right:0;top:88px;font-weight:700;font-size:32px;text-align:right;letter-spacing:.04em}
+.up{color:#B0944A}.dn{color:rgba(237,231,216,.6)}
+.new{background:#B0944A;color:#243A52;padding:4px 12px;border-radius:4px;font-size:22px;letter-spacing:.2em}
+.src{position:absolute;left:90px;right:90px;bottom:300px;font-size:26px;opacity:.7;line-height:1.4}
+#fin{background:#3B2A1E;display:flex;flex-direction:column;justify-content:center}
+#fin q{font-family:'Playfair Display';font-style:italic;font-size:96px;line-height:1.12;quotes:none}
+#fin .sign{font-size:30px;letter-spacing:.14em;color:#B0944A;margin-top:60px}
+#wm{position:absolute;left:0;right:0;top:880px;text-align:center;transform:rotate(-28deg);font-weight:700;font-size:70px;color:rgba(255,80,80,.55);letter-spacing:.08em;display:none;z-index:9}
+</style></head><body>
+<div id="intro" class="sc"><div class="tag" id="ev"></div><div class="line"></div>
+ <h1>¿Cómo se <i>movió</i> el ranking?</h1><div class="line"></div><p>Ranking Títulos Especiales 2026<br>Fedequinas</p></div>
+<div id="cat" class="sc"><div class="tag">Cómo se movió</div><h2 id="ct"></h2>
+ <div class="pill"><span id="c0"></span><span id="c1" style="position:absolute;left:30px;opacity:0"></span></div>
+ <div id="rows"></div><div class="src" id="src"></div></div>
+<div id="fin" class="sc"><div class="tag">Ranking Fedequinas</div><div class="line"></div>
+ <q>Cada feria <i style="color:#B0944A">mueve</i> la tabla.</q><div class="sign">OBSERVATORIO CRIOLLO · EL PULSO DEL CCC</div></div>
+<div id="wm">VISTA PREVIA · DATOS FICTICIOS</div>
+<script>
+let D; const $=id=>document.getElementById(id);
+const fmt=v=>{if(v==null)return'';const s=(Math.round(v*10)/10).toFixed(1).split('.');return s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(s[1]!=='0'?','+s[1]:'')};
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, cl=x=>Math.max(0,Math.min(1,x));
+const Y0=590, DY=195;
+function init(d){D=d;$('ev').textContent=d.evento+' · Cartagena';$('wm').style.display=d.demo?'block':'none';
+ $('c0').textContent='CORTE '+d.antes.toUpperCase();$('c1').textContent='CORTE '+d.despues.toUpperCase();
+ $('src').textContent='Fuente: Fedequinas · Ranking Títulos Especiales 2026, cortes '+d.antes+' y '+d.despues;}
+let cur=-1;
+function build(s){const R=$('rows');R.innerHTML='';$('ct').textContent=s.titulo;
+ s.max=Math.max(...s.filas.map(f=>Math.max(f.v0||0,f.v1||0)));
+ s.filas.forEach(f=>{const e=document.createElement('div');e.className='row';
+  e.innerHTML=`<div class="rk"></div><div class="nm">${f.nombre}</div><div class="tr"><div class="fl"></div></div><div class="pt"></div><div class="dl"></div>`;R.appendChild(e);f.el=e;});}
+function draw(t){
+ const n=D.escenas.length, tEnd=2.5+5*n;
+ $('intro').style.opacity=t<2.5?Math.min(cl(t/.4),cl((2.5-t)/.3)):0;
+ $('fin').style.opacity=t>=tEnd?cl((t-tEnd)/.4):0;
+ if(t<2.5||t>=tEnd){$('cat').style.opacity=0;return}
+ const i=Math.floor((t-2.5)/5), u=t-2.5-5*i, s=D.escenas[i];
+ if(i!==cur){build(s);cur=i}
+ $('cat').style.opacity=Math.min(cl(u/.35),cl((5-u)/.3));
+ const k=ease(cl((u-1.2)/2));
+ $('c0').style.opacity=1-cl((u-1.1)/.3);$('c1').style.opacity=cl((u-1.1)/.3);
+ s.filas.forEach(f=>{const p0=f.p0||6.3,p1=f.p1||6.3,p=p0+(p1-p0)*k;
+  const v=(f.v0||0)+((f.v1||0)-(f.v0||0))*k, e=f.el;
+  e.style.top=(Y0+(p-1)*DY)+'px';e.style.opacity=cl(6.2-p);
+  e.querySelector('.rk').textContent=Math.round(p)<=5?Math.round(p):'';
+  e.querySelector('.fl').style.width=(100*v/s.max)+'%';
+  e.querySelector('.pt').textContent=fmt(v);
+  const dl=e.querySelector('.dl'), show=cl((u-3.2)/.4);dl.style.opacity=show;
+  if(!f.p0&&f.p1)dl.innerHTML='<span class="new">NUEVO</span>';
+  else if(f.p0&&f.p1){const dp=f.p0-f.p1,dv=(f.v1||0)-(f.v0||0);
+   dl.innerHTML=(dv>0?`<span class="up">+${fmt(dv)} pts</span>`:dv<0?`<span class="dn">${fmt(dv)} pts</span>`:'')+(dp>0?` <span class="up">▲${dp}</span>`:dp<0?` <span class="dn">▼${-dp}</span>`:'');}
+  else dl.innerHTML='';});
+}
+</script></body></html>
